@@ -7,6 +7,13 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,10 +29,23 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Собрать отладочный APK
-        run: gradle assembleDebug
+      - name: Собрать отладочный APK с повторными попытками
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Попытка сборки ${attempt}/3"
+            if gradle --no-daemon assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          exit 1
       - name: Опубликовать APK как артефакт
         uses: actions/upload-artifact@v4
         with:
           name: Everfall-Bot-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
