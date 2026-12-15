@@ -1,6 +1,7 @@
 package ru.ewik100.everfallbot
 
 import android.os.Bundle
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ru.ewik100.everfallbot.data.EvidenceLevel
@@ -25,14 +27,31 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EverfallBotApp() {
-    var hero by remember { mutableStateOf("") }
-    var levelText by remember { mutableStateOf("") }
-    var mode by remember { mutableStateOf("") }
-    var goal by remember { mutableStateOf("") }
-    var attributes by remember { mutableStateOf("") }
-    var abilities by remember { mutableStateOf("") }
-    var equipment by remember { mutableStateOf("") }
-    var activity by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("everfall_player_profile", Context.MODE_PRIVATE)
+    }
+    var hero by remember { mutableStateOf(preferences.getString("hero", "") ?: "") }
+    var levelText by remember { mutableStateOf(preferences.getString("level", "") ?: "") }
+    var mode by remember { mutableStateOf(preferences.getString("mode", "") ?: "") }
+    var goal by remember { mutableStateOf(preferences.getString("goal", "") ?: "") }
+    var attributes by remember { mutableStateOf(preferences.getString("attributes", "") ?: "") }
+    var abilities by remember { mutableStateOf(preferences.getString("abilities", "") ?: "") }
+    var equipment by remember { mutableStateOf(preferences.getString("equipment", "") ?: "") }
+    var activity by remember { mutableStateOf(preferences.getString("activity", "") ?: "") }
+
+    LaunchedEffect(hero, levelText, mode, goal, attributes, abilities, equipment, activity) {
+        preferences.edit()
+            .putString("hero", hero)
+            .putString("level", levelText)
+            .putString("mode", mode)
+            .putString("goal", goal)
+            .putString("attributes", attributes)
+            .putString("abilities", abilities)
+            .putString("equipment", equipment)
+            .putString("activity", activity)
+            .apply()
+    }
     var showKnowledge by remember { mutableStateOf(false) }
 
     val level = levelText.toIntOrNull()?.takeIf { it > 0 }
