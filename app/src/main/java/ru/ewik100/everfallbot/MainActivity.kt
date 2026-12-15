@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ru.ewik100.everfallbot.data.EvidenceLevel
@@ -53,6 +54,8 @@ private fun EverfallBotApp() {
             .apply()
     }
     var showKnowledge by remember { mutableStateOf(false) }
+    var knowledgeQuery by remember { mutableStateOf("") }
+    val uriHandler = LocalUriHandler.current
 
     val level = levelText.toIntOrNull()?.takeIf { it > 0 }
     val profile = PlayerProfile(
@@ -89,7 +92,19 @@ private fun EverfallBotApp() {
                     item {
                         Text("Сведения приведены по источникам и могут относиться к более ранним версиям игры.")
                     }
-                    items(KnowledgeRepository.facts) { fact ->
+                    item {
+                        OutlinedTextField(
+                            knowledgeQuery,
+                            { knowledgeQuery = it },
+                            label = { Text("Поиск по справочнику") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    items(KnowledgeRepository.facts.filter {
+                        knowledgeQuery.isBlank() ||
+                            it.title.contains(knowledgeQuery, ignoreCase = true) ||
+                            it.text.contains(knowledgeQuery, ignoreCase = true)
+                    }) { fact ->
                         Card {
                             Column(Modifier.padding(14.dp)) {
                                 Text(fact.title, style = MaterialTheme.typography.titleMedium)
@@ -97,7 +112,9 @@ private fun EverfallBotApp() {
                                 Text("Источник: ${fact.sourceName}", style = MaterialTheme.typography.labelMedium,
                                     modifier = Modifier.padding(top = 8.dp))
                                 fact.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                                Text(fact.sourceUrl, style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = { uriHandler.openUri(fact.sourceUrl) }) {
+                                    Text("Открыть источник")
+                                }
                             }
                         }
                     }
