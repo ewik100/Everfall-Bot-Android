@@ -29,12 +29,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Собрать отладочный APK с повторными попытками
+      - name: Проверить тесты и собрать APK
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            echo "Попытка сборки ${attempt}/3"
-            if gradle --no-daemon assembleDebug; then
+            echo "Попытка проверки и сборки ${attempt}/3"
+            if gradle --no-daemon testDebugUnitTest assembleDebug; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
