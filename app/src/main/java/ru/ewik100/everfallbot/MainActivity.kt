@@ -29,12 +29,24 @@ private fun EverfallBotApp() {
     var levelText by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf("") }
     var goal by remember { mutableStateOf("") }
+    var attributes by remember { mutableStateOf("") }
+    var abilities by remember { mutableStateOf("") }
+    var equipment by remember { mutableStateOf("") }
+    var activity by remember { mutableStateOf("") }
     var showKnowledge by remember { mutableStateOf(false) }
-    var refresh by remember { mutableIntStateOf(0) }
 
     val level = levelText.toIntOrNull()?.takeIf { it > 0 }
-    val profile = PlayerProfile(hero.trim(), level, mode.trim(), goal.trim())
-    val recommendations = remember(profile, refresh) { RecommendationEngine.build(profile) }
+    val profile = PlayerProfile(
+        heroName = hero.trim(),
+        level = level,
+        gameMode = mode.trim(),
+        currentGoal = goal.trim(),
+        attributes = attributes.trim(),
+        abilities = abilities.trim(),
+        equipment = equipment.trim(),
+        activity = activity.trim()
+    )
+    val recommendations = remember(profile) { RecommendationEngine.build(profile) }
 
     MaterialTheme(colorScheme = darkColorScheme()) {
         Scaffold(
@@ -55,6 +67,9 @@ private fun EverfallBotApp() {
             ) {
                 if (showKnowledge) {
                     item { Text("Справочник Everfall", style = MaterialTheme.typography.headlineSmall) }
+                    item {
+                        Text("Сведения приведены по источникам и могут относиться к более ранним версиям игры.")
+                    }
                     items(KnowledgeRepository.facts) { fact ->
                         Card {
                             Column(Modifier.padding(14.dp)) {
@@ -63,6 +78,7 @@ private fun EverfallBotApp() {
                                 Text("Источник: ${fact.sourceName}", style = MaterialTheme.typography.labelMedium,
                                     modifier = Modifier.padding(top = 8.dp))
                                 fact.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                                Text(fact.sourceUrl, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -76,7 +92,7 @@ private fun EverfallBotApp() {
                     }
                     item {
                         OutlinedTextField(
-                            levelText, { levelText = it.filter(Char::isDigit).take(2) },
+                            levelText, { levelText = it.filter(Char::isDigit).take(3) },
                             label = { Text("Уровень") }, modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -84,15 +100,21 @@ private fun EverfallBotApp() {
                         OutlinedTextField(mode, { mode = it }, label = { Text("Режим игры") }, modifier = Modifier.fillMaxWidth())
                     }
                     item {
-                        OutlinedTextField(goal, { goal = it }, label = { Text("Текущая цель") }, modifier = Modifier.fillMaxWidth()
-                        )
+                        OutlinedTextField(goal, { goal = it }, label = { Text("Ближайшая цель") }, modifier = Modifier.fillMaxWidth())
                     }
                     item {
-                        Button(onClick = { refresh++ }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Составить рекомендации")
-                        }
+                        OutlinedTextField(activity, { activity = it }, label = { Text("Текущая активность / место") }, modifier = Modifier.fillMaxWidth())
                     }
-                    item { Text("Что делать дальше", style = MaterialTheme.typography.headlineSmall) }
+                    item {
+                        OutlinedTextField(attributes, { attributes = it }, label = { Text("Характеристики") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                    }
+                    item {
+                        OutlinedTextField(abilities, { abilities = it }, label = { Text("Способности") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                    }
+                    item {
+                        OutlinedTextField(equipment, { equipment = it }, label = { Text("Экипировка") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                    }
+                    item { Text("Рекомендации", style = MaterialTheme.typography.headlineSmall) }
                     items(recommendations) { rec ->
                         Card {
                             Column(Modifier.padding(14.dp)) {
@@ -100,7 +122,7 @@ private fun EverfallBotApp() {
                                 Text(rec.action, modifier = Modifier.padding(top = 6.dp))
                                 Text(rec.reason, modifier = Modifier.padding(top = 6.dp))
                                 val label = when (rec.evidence) {
-                                    EvidenceLevel.VERIFIED_SOURCE -> "🟢 Подтверждено справочником"
+                                    EvidenceLevel.SOURCE_REFERENCE -> "🟢 Есть в источнике · версия требует сверки"
                                     EvidenceLevel.ESTIMATE -> "🟡 Предположение"
                                     EvidenceLevel.UNKNOWN -> "🔴 Недостаточно данных"
                                 }
@@ -111,7 +133,7 @@ private fun EverfallBotApp() {
                     }
                     item {
                         Text(
-                            "Управление через Accessibility пока находится в режиме наблюдения. Автоматические нажатия не включены.",
+                            "Управление через специальные возможности пока работает только как заготовка наблюдения. Автоматические действия ещё не реализованы.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
