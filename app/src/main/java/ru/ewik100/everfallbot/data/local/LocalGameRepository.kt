@@ -11,40 +11,40 @@ import ru.ewik100.everfallbot.core.repository.*
 class LocalGameRepository(context: Context) : ObjectiveRepository, StoryRepository, ProgressionRepository {
     private val prefs = context.applicationContext.getSharedPreferences("everfall_game_data_v1", Context.MODE_PRIVATE)
 
-    override fun getAll(profileId: String): List<GameObjective> =
+    override fun getObjectives(profileId: String): List<GameObjective> =
         readArray(key("objectives", profileId)).mapNotNull { runCatching { it.toObjective() }.getOrNull() }
-    override fun save(profileId: String, objective: GameObjective) {
-        val values = getAll(profileId).filterNot { it.id == objective.id } + objective
+    override fun saveObjective(profileId: String, objective: GameObjective) {
+        val values = getObjectives(profileId).filterNot { it.id == objective.id } + objective
         writeArray(key("objectives", profileId), JSONArray().apply { values.forEach { put(it.toJson()) } })
     }
-    override fun delete(profileId: String, objectiveId: String) {
+    override fun deleteObjective(profileId: String, objectiveId: String) {
         writeArray(key("objectives", profileId), JSONArray().apply {
-            getAll(profileId).filterNot { it.id == objectiveId }.forEach { put(it.toJson()) }
+            getObjectives(profileId).filterNot { it.id == objectiveId }.forEach { put(it.toJson()) }
         })
     }
 
-    override fun getAll(profileId: String): List<StoryRecord> =
+    override fun getStoryRecords(profileId: String): List<StoryRecord> =
         readArray(key("story", profileId)).mapNotNull { runCatching { it.toStory() }.getOrNull() }
-    override fun save(record: StoryRecord) {
-        val values = getAll(record.profileId).filterNot { it.id == record.id } + record
+    override fun saveStoryRecord(record: StoryRecord) {
+        val values = getStoryRecords(record.profileId).filterNot { it.id == record.id } + record
         writeArray(key("story", record.profileId), JSONArray().apply { values.forEach { put(it.toJson()) } })
     }
-    override fun delete(profileId: String, recordId: String) {
+    override fun deleteStoryRecord(profileId: String, recordId: String) {
         writeArray(key("story", profileId), JSONArray().apply {
-            getAll(profileId).filterNot { it.id == recordId }.forEach { put(it.toJson()) }
+            getStoryRecords(profileId).filterNot { it.id == recordId }.forEach { put(it.toJson()) }
         })
     }
 
     override fun getSnapshots(profileId: String, limit: Int): List<ProgressionSnapshot> =
         readArray(key("progress", profileId)).mapNotNull { runCatching { it.toSnapshot() }.getOrNull() }
             .sortedByDescending { it.capturedAtEpochMillis }.take(limit.coerceIn(1, 500))
-    override fun save(snapshot: ProgressionSnapshot) {
+    override fun saveSnapshot(snapshot: ProgressionSnapshot) {
         val values = getSnapshots(snapshot.profileId, 500).filterNot { it.id == snapshot.id } + snapshot
         writeArray(key("progress", snapshot.profileId), JSONArray().apply {
             values.sortedByDescending { it.capturedAtEpochMillis }.take(500).forEach { put(it.toJson()) }
         })
     }
-    override fun delete(profileId: String, snapshotId: String) {
+    override fun deleteSnapshot(profileId: String, snapshotId: String) {
         writeArray(key("progress", profileId), JSONArray().apply {
             getSnapshots(profileId, 500).filterNot { it.id == snapshotId }.forEach { put(it.toJson()) }
         })
