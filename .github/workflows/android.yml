@@ -43,10 +43,21 @@ jobs:
           done
           exit 1
       - name: Упаковать исходный код
+        if: always()
         shell: bash
         run: |
           zip -r Everfall-Bot-Android-source.zip . \
             -x ".git/*" ".gradle/*" "**/build/*" "local.properties"
+      - name: Опубликовать отчёты тестов и диагностику
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Everfall-Bot-build-diagnostics
+          path: |
+            app/build/reports/tests/testDebugUnitTest/**
+            app/build/outputs/logs/**
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Опубликовать APK как артефакт
         uses: actions/upload-artifact@v4
         with:
@@ -55,6 +66,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Опубликовать ZIP исходников
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Everfall-Bot-source
