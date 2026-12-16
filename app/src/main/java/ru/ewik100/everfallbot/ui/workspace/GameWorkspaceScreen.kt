@@ -129,7 +129,7 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                 WorkspaceTab.PROGRESS -> ProgressTab(
                     snapshots = snapshots,
                     onCapture = {
-                        repository.save(ProgressionSnapshot(
+                        repository.saveSnapshot(ProgressionSnapshot(
                             UUID.randomUUID().toString(), profileId, System.currentTimeMillis(),
                             levelText.toIntOrNull(), masteryText.toIntOrNull(), profile.attributes,
                             emptyList(), emptyList(), "Ручной снимок"
