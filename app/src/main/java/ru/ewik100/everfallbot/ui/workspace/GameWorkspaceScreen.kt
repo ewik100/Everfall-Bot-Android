@@ -21,7 +21,7 @@ import ru.ewik100.everfallbot.data.local.LocalGameRepository
 import java.util.UUID
 
 private enum class WorkspaceTab(val label: String) {
-    OVERVIEW("Обзор"), OBJECTIVES("Цели"), STORY("Сюжет"), PROGRESS("Развитие")
+    OVERVIEW("Обзор"), OBJECTIVES("Цели"), STORY("Сюжет"), PROGRESS("Развитие"), ARSENAL("Арсенал")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,7 +82,7 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                     NavigationBarItem(
                         selected = tab == item,
                         onClick = { tab = item },
-                        icon = { Text(when (item) { WorkspaceTab.OVERVIEW -> "⌂"; WorkspaceTab.OBJECTIVES -> "✓"; WorkspaceTab.STORY -> "◷"; WorkspaceTab.PROGRESS -> "↗" }) },
+                        icon = { Text(when (item) { WorkspaceTab.OVERVIEW -> "⌂"; WorkspaceTab.OBJECTIVES -> "✓"; WorkspaceTab.STORY -> "◷"; WorkspaceTab.PROGRESS -> "↗"; WorkspaceTab.ARSENAL -> "⚙" }) },
                         label = { Text(item.label) }
                     )
                 }
@@ -125,7 +125,7 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                     onAdd = { dialog = "story"; titleInput = ""; bodyInput = ""; categoryInput = ""; evidenceInput = EvidenceStatus.UNKNOWN },
                     onDelete = { repository.delete(profileId, it); refresh++ }
                 )
-                WorkspaceTab.PROGRESS -> ProgressTab(
+                WorkspaceTab.ARSENAL -> ArsenalScreen()\n                WorkspaceTab.PROGRESS -> ProgressTab(
                     snapshots = snapshots,
                     onCapture = {
                         repository.save(ProgressionSnapshot(
