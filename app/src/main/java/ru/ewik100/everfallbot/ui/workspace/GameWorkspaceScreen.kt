@@ -125,7 +125,7 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                     onAdd = { dialog = "story"; titleInput = ""; bodyInput = ""; categoryInput = ""; evidenceInput = EvidenceStatus.UNKNOWN },
                     onDelete = { repository.delete(profileId, it); refresh++ }
                 )
-                WorkspaceTab.ARSENAL -> ArsenalScreen()
+                WorkspaceTab.ARSENAL -> ArsenalScreen(profileId)
                 WorkspaceTab.PROGRESS -> ProgressTab(
                     snapshots = snapshots,
                     onCapture = {
