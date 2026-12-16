@@ -2,7 +2,7 @@ name: Сборка Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, foundation/0.3.0-core-architecture ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
