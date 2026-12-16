@@ -21,13 +21,20 @@ import ru.ewik100.everfallbot.recommendation.RecommendationEngine
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { EverfallBotApp() }
+        setContent {
+            var showWorkspace by remember { mutableStateOf(false) }
+            if (showWorkspace) {
+                ru.ewik100.everfallbot.ui.workspace.GameWorkspaceScreen { showWorkspace = false }
+            } else {
+                EverfallBotApp(onOpenWorkspace = { showWorkspace = true })
+            }
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EverfallBotApp() {
+private fun EverfallBotApp(onOpenWorkspace: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) {
         context.getSharedPreferences("everfall_player_profile", Context.MODE_PRIVATE)
@@ -76,6 +83,7 @@ private fun EverfallBotApp() {
                 TopAppBar(
                     title = { Text("Everfall Bot") },
                     actions = {
+                        TextButton(onClick = onOpenWorkspace) { Text("Развитие") }
                         TextButton(onClick = { showKnowledge = !showKnowledge }) {
                             Text(if (showKnowledge) "Профиль" else "База знаний")
                         }
