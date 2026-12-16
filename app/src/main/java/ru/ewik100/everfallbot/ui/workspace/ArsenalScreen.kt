@@ -25,7 +25,7 @@ private enum class ArsenalKind(val title: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArsenalScreen() {
+fun ArsenalScreen(profileId: String) {
     val context = LocalContext.current
     val store = remember(context) { ArsenalStore(context) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -43,8 +43,7 @@ fun ArsenalScreen() {
     val heroes = remember(refresh) { store.heroes() }
     val abilities = remember(refresh) { store.abilities() }
     val equipment = remember(refresh) { store.equipment() }
-    val builds = remember(refresh) { store.builds() }
-    val profileId = "default-local-profile"
+    val builds = remember(refresh, profileId) { store.builds(profileId) }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(16.dp),
@@ -237,11 +236,11 @@ private class ArsenalStore(context: Context) {
         EquipmentItem(it.getString("id"), it.getString("name"), it.optString("slot"), readWeights(it.optJSONObject("attributes")),
             it.optString("notes"), evidence(it.optString("evidence")))
     }.getOrNull() }
-    fun builds() = objects("builds").mapNotNull { runCatching {
+    fun builds(profileId: String) = objects("builds").mapNotNull { runCatching {
         CharacterBuild(it.getString("id"), it.getString("profileId"), it.getString("name"), it.getString("heroId"),
             strings(it.optJSONArray("abilities")), strings(it.optJSONArray("equipment")), readWeights(it.optJSONObject("weights")),
             it.optString("notes"), evidence(it.optString("evidence")), it.optLong("updated"))
-    }.getOrNull() }
+    }.getOrNull() }.filter { it.profileId == profileId }
 
     fun saveHero(hero: HeroDefinition) = save("heroes", hero.id, JSONObject().apply {
         put("id", hero.id); put("name", hero.name); put("role", hero.role); put("description", hero.description); put("evidence", hero.evidence.name)
