@@ -59,8 +59,8 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
             ).filterNotNull()
         )
     }
-    val objectives = remember(refresh) { repository.getAll(profileId) }
-    val story = remember(refresh) { StoryGraph.timeline(repository.getAll(profileId)) }
+    val objectives = remember(refresh) { repository.getObjectives(profileId) }
+    val story = remember(refresh) { StoryGraph.timeline(repository.getStoryRecords(profileId)) }
     val snapshots = remember(refresh) { repository.getSnapshots(profileId) }
 
     LaunchedEffect(profileName, heroName, levelText, strengthText, enduranceText, agilityText, masteryText) {
@@ -97,7 +97,7 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                     enduranceText, { enduranceText = it }, agilityText, { agilityText = it },
                     masteryText, { masteryText = it }, objectives.size, story.size, snapshots.size,
                     onCapture = {
-                        repository.save(ProgressionSnapshot(
+                        repository.saveSnapshot(ProgressionSnapshot(
                             id = UUID.randomUUID().toString(), profileId = profileId,
                             capturedAtEpochMillis = System.currentTimeMillis(),
                             level = levelText.toIntOrNull(), masteryLevel = masteryText.toIntOrNull(),
@@ -112,18 +112,18 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                     objectives = objectives,
                     onAdd = { dialog = "objective"; titleInput = ""; bodyInput = ""; categoryInput = ""; priorityInput = "50" },
                     onToggle = { objective ->
-                        repository.save(profileId, objective.copy(
+                        repository.saveObjective(profileId, objective.copy(
                             status = if (objective.status == ObjectiveStatus.COMPLETED) ObjectiveStatus.ACTIVE else ObjectiveStatus.COMPLETED
                         ))
                         refresh++
                     },
-                    onDelete = { repository.delete(profileId, it); refresh++ },
+                    onDelete = { repository.deleteObjective(profileId, it); refresh++ },
                     profile = profile
                 )
                 WorkspaceTab.STORY -> StoryTab(
                     records = story,
                     onAdd = { dialog = "story"; titleInput = ""; bodyInput = ""; categoryInput = ""; evidenceInput = EvidenceStatus.UNKNOWN },
-                    onDelete = { repository.delete(profileId, it); refresh++ }
+                    onDelete = { repository.deleteStoryRecord(profileId, it); refresh++ }
                 )
                 WorkspaceTab.ARSENAL -> ArsenalScreen(profileId)
                 WorkspaceTab.PROGRESS -> ProgressTab(
@@ -136,7 +136,7 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                         ))
                         refresh++
                     },
-                    onDelete = { repository.delete(profileId, it); refresh++ }
+                    onDelete = { repository.deleteSnapshot(profileId, it); refresh++ }
                 )
             }
         }
@@ -168,13 +168,13 @@ fun GameWorkspaceScreen(onBack: () -> Unit) {
                 TextButton(onClick = {
                     if (titleInput.isNotBlank()) {
                         if (dialog == "objective") {
-                            repository.save(profileId, GameObjective(
+                            repository.saveObjective(profileId, GameObjective(
                                 UUID.randomUUID().toString(), titleInput.trim(), bodyInput.trim(), categoryInput.trim(),
                                 priorityInput.toIntOrNull()?.coerceIn(0, 100) ?: 50,
                                 ObjectiveStatus.AVAILABLE, evidence = EvidenceStatus.UNKNOWN
                             ))
                         } else {
-                            repository.save(StoryRecord(
+                            repository.saveStoryRecord(StoryRecord(
                                 UUID.randomUUID().toString(), profileId, StoryRecordType.NOTE,
                                 titleInput.trim(), bodyInput.trim(), occurredAtEpochMillis = System.currentTimeMillis(),
                                 evidence = evidenceInput
