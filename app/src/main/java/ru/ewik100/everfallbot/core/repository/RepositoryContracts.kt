@@ -31,21 +31,21 @@ interface HeroRepository {
 }
 
 interface ObjectiveRepository {
-    fun getAll(profileId: String): List<GameObjective>
-    fun save(profileId: String, objective: GameObjective)
-    fun delete(profileId: String, objectiveId: String)
+    fun getObjectives(profileId: String): List<GameObjective>
+    fun saveObjective(profileId: String, objective: GameObjective)
+    fun deleteObjective(profileId: String, objectiveId: String)
 }
 
 interface StoryRepository {
-    fun getAll(profileId: String): List<StoryRecord>
-    fun save(record: StoryRecord)
-    fun delete(profileId: String, recordId: String)
+    fun getStoryRecords(profileId: String): List<StoryRecord>
+    fun saveStoryRecord(record: StoryRecord)
+    fun deleteStoryRecord(profileId: String, recordId: String)
 }
 
 interface ProgressionRepository {
     fun getSnapshots(profileId: String, limit: Int = 100): List<ProgressionSnapshot>
-    fun save(snapshot: ProgressionSnapshot)
-    fun delete(profileId: String, snapshotId: String)
+    fun saveSnapshot(snapshot: ProgressionSnapshot)
+    fun deleteSnapshot(profileId: String, snapshotId: String)
 }
 
 /** Минимальный key-value порт для локальных адаптеров и тестовых хранилищ. */
