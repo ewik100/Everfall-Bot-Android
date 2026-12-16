@@ -83,6 +83,7 @@ private fun EverfallBotApp(onOpenWorkspace: () -> Unit) {
                 TopAppBar(
                     title = { Text("Everfall Bot") },
                     actions = {
+                        TextButton(onClick = onOpenWorkspace) { Text("Развитие") }
                         TextButton(onClick = { showKnowledge = !showKnowledge }) {
                             Text(if (showKnowledge) "Профиль" else "База знаний")
                         }
