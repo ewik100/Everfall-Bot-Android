@@ -116,6 +116,11 @@ fun ArsenalScreen(profileId: String) {
                     Text("Условная оценка: ${"%.2f".format(evaluation.score)}")
                     evaluation.explanation.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                     evaluation.issues.forEach { Text("⚠ ${it.message}", color = if (it.blocking) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary) }
+                    TextButton(onClick = {
+                        val suggested = BuildEngine.suggestEquipment(build.attributeWeights, equipment)
+                        store.saveBuild(build.copy(equipmentIds = suggested.map { it.id }, updatedAtEpochMillis = System.currentTimeMillis()))
+                        refresh++
+                    }, enabled = build.attributeWeights.isNotEmpty() && equipment.isNotEmpty()) { Text("Подобрать экипировку") }
                     TextButton(onClick = { store.deleteBuild(build.id); refresh++ }) { Text("Удалить сборку") }
                 }
             }
